@@ -251,7 +251,7 @@
   let layG;
   function finishTray() { const b = new T.Box3().setFromObject(layG); b.getCenter(goal.t); goal.fit = b.getSize(new T.Vector3()).length() / 2 * .98; goal.a = -90; goal.e = 62; aim(true); }
   function aim(jump) {
-    const w = $('stage').clientWidth, h = $('stage').clientHeight, half = Math.tan(FOV / 2 * Math.PI / 180);
+    const { w, h } = room(), half = Math.tan(FOV / 2 * Math.PI / 180);
     goal.r = goal.fit / Math.sin(Math.atan(half * Math.min(1, w / h))) * 1.0;
     view.free = false; if (jump || still) { target.copy(goal.t); view.r = goal.r; view.a = goal.a; view.e = goal.e; }
     else { while (goal.a - view.a > 180) view.a += 360; while (goal.a - view.a < -180) view.a -= 360; }
@@ -270,10 +270,12 @@
     const d = now - last; last = now; if (d > 200 || !R) return; seen++; if (d > 30) slow++;
     if (seen >= 40) { if (slow > 26 && sharp > .7 && R.getPixelRatio() > .8) { sharp -= .15; size(); } seen = slow = 0; }
   }
+  // The clear space between the top bar and the instructions.
+  function room() { const v = $('view'); return { x: v.offsetLeft, y: v.offsetTop, w: v.clientWidth, h: v.clientHeight }; }
   function size() {
-    const s = $('stage'), w = s.clientWidth, h = s.clientHeight; if (!w || !h) return;
-    R.setPixelRatio(Math.min(2, devicePixelRatio || 1) * sharp); R.setSize(w, h, false); cam.aspect = w / h;
-    const top = $('need').offsetHeight; cam.setViewOffset(w, h, 0, -Math.min(h * .14, top * .5), w, h); cam.updateProjectionMatrix(); need = true;
+    const s = $('stage'), W = s.clientWidth, H = s.clientHeight, { x, y, w, h } = room(); if (!w || !h) return;
+    R.setPixelRatio(Math.min(2, devicePixelRatio || 1) * sharp); R.setSize(W, H, false); cam.aspect = w / h;
+    const top = steps[cur].pile ? 0 : $('need').offsetHeight; cam.setViewOffset(w, h, -x, -y - Math.min(h * .14, top * .5), W, H); cam.updateProjectionMatrix(); need = true;
   }
   function tick(now) {
     requestAnimationFrame(tick);
@@ -296,8 +298,16 @@
   }
   const SZ = new T.Vector2(); function outlineSize() { SZ.set($('stage').clientWidth, $('stage').clientHeight); scene.traverse(m => { if (m.userData.hull && m.visible && m.material.uniforms) m.material.uniforms.s.value.copy(SZ); }); }
   function tags() {
-    const w = $('stage').clientWidth, h = $('stage').clientHeight;
-    document.querySelectorAll('#tags .lab').forEach(t => { const p = bench.spots[t.dataset.k].clone().project(cam), x = t.offsetWidth / 2 + 8, y = t.offsetHeight / 2 + 8; t.style.left = Math.min(w - x, Math.max(x, (p.x + 1) / 2 * w)) + 'px'; t.style.top = Math.min(h - y, Math.max(y, (1 - p.y) / 2 * h)) + 'px'; });
+    const w = $('stage').clientWidth, h = $('stage').clientHeight, f = room();
+    // Name labels step aside for the parts cards, the buttons and each other.
+    const labs = [...document.querySelectorAll('#tags .lab')], busy = labs.length ? [...document.querySelectorAll('.need > div, .tools')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }) : [];
+    labs.forEach(t => {
+      const p = bench.spots[t.dataset.k].clone().project(cam), x = t.offsetWidth / 2 + 8, y = t.offsetHeight / 2 + 8, X = Math.min(f.x + f.w - x, Math.max(f.x + x, (p.x + 1) / 2 * w)), Y = Math.min(f.y + f.h - y, Math.max(f.y + y, (1 - p.y) / 2 * h));
+      const fits = (a, b) => a >= f.x + x - 1 && a <= f.x + f.w - x + 1 && b >= f.y + y - 1 && b <= f.y + f.h - y + 1 && !busy.some(r => a + x > r[0] + 3 && a - x < r[2] - 3 && b + y > r[1] + 3 && b - y < r[3] - 3);
+      let best = [X, Y], far = Infinity;
+      if (!fits(X, Y)) for (const a of [X, ...busy.flatMap(r => [r[0] - x, r[2] + x])]) for (const b of [Y, ...busy.flatMap(r => [r[1] - y, r[3] + y])]) { const d = Math.hypot(a - X, b - Y); if (d < far && fits(a, b)) { far = d; best = [a, b]; } }
+      t.style.left = best[0] + 'px'; t.style.top = best[1] + 'px'; busy.push([best[0] - x + 6, best[1] - y + 6, best[0] + x - 6, best[1] + y - 6]);
+    });
     document.querySelectorAll('#tags .tag').forEach(t => { const p = obj['motor' + t.dataset.n].hold.getWorldPosition(new T.Vector3()).project(cam); t.style.left = (p.x + 1) / 2 * w + 'px'; t.style.top = (1 - p.y) / 2 * h + 'px'; });
   }
 
@@ -383,12 +393,15 @@
   }
 
   // ---- words and buttons
+  const icon = n => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`, chapters = [];
+  steps.forEach((s, i) => { const c = chapters[chapters.length - 1]; if (c && c.name === s.chapter) c.n++; else chapters.push({ name: s.chapter, from: i, n: 1 }); });
+  $('segs').innerHTML = chapters.map(c => `<i style="--n:${c.n}"></i>`).join('');
   function words() {
-    const s = steps[cur]; $('chap').textContent = s.chapter; $('count').textContent = `${cur + 1} of ${steps.length}`; $('prog').style.width = (cur + 1) / steps.length * 100 + '%';
+    const s = steps[cur]; $('chap').textContent = s.chapter; $('count').textContent = `${cur + 1} of ${steps.length}`; chapters.forEach((c, i) => $('segs').children[i].style.setProperty('--p', Math.min(1, Math.max(0, (cur + 1 - c.from) / c.n)) * 100 + '%'));
     const url = s.link ? s.link : s.t ? ['Watch this part of Hiwonder’s video', `${G.VIDEO}&t=${s.t}s`] : null;
-    $('say').innerHTML = `<div class="stepno" aria-hidden="true">${cur + 1}</div><h1>${esc(s.title)}</h1><p>${esc(s.text)}</p><ol>${s.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>${s.check ? `<p class="check"><b>Check</b> ${esc(s.check)}</p>` : ''}${s.tip ? `<details><summary>Good to know</summary><p>${esc(s.tip)}</p></details>` : ''}${url ? `<a href="${esc(url[1])}" target="_blank" rel="noopener">${esc(url[0])}</a>` : ''}`; $('say').scrollTop = 0;
+    $('say').innerHTML = `<div class="stepno" aria-hidden="true">${cur + 1}</div><h1>${esc(s.title)}</h1><p>${esc(s.text)}</p><ol role="list">${s.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>${s.check ? `<p class="check"><span class="tick">${icon('ok')}</span><span><b>Check</b> ${esc(s.check)}</span></p>` : ''}${s.tip ? `<details><summary>Good to know${icon('down')}</summary><p>${esc(s.tip)}</p></details>` : ''}${url ? `<a class="vid" href="${esc(url[1])}" target="_blank" rel="noopener">${icon('tri')}${esc(url[0])}</a>` : ''}`; $('say').scrollTop = 0;
     $('need').innerHTML = needs(s).map(([k, n, l]) => { const real = geo[k] || names[k]; return real && R ? `<div><img alt="" src="${picture(k)}"><em>${n}×</em>${esc(l || names[k])}</div>` : `<div class="txt">${n > 1 ? n + '× ' : ''}${esc(k)}</div>`; }).join('');
-    document.querySelector('.app').classList.toggle('pile', !!s.pile); $('need').className = s.pile ? 'need big' : 'need'; $('prev').disabled = !cur; $('next').textContent = cur === steps.length - 1 ? 'Start again' : 'Next';
+    document.querySelector('.app').classList.toggle('pile', !!s.pile); $('need').className = s.pile ? 'need big' : 'need'; $('prev').disabled = !cur; $('nextt').textContent = cur === steps.length - 1 ? 'Start again' : 'Next';
   }
   function go(i, jump) {
     cur = (i + steps.length) % steps.length; try { localStorage.setItem(KEY, cur); } catch (e) {}
@@ -396,7 +409,7 @@
   }
   $('next').onclick = () => go(cur + 1); $('prev').onclick = () => cur && go(cur - 1);
   // Play or Pause is remembered.
-  function button() { $('play').textContent = playing ? 'Pause' : 'Play animation'; document.documentElement.classList.toggle('still', still); }
+  function button() { $('playt').textContent = playing ? 'Pause' : 'Play animation'; document.documentElement.classList.toggle('still', still); }
   $('play').onclick = () => {
     still = playing; playing = !still; t0 = performance.now(); try { localStorage.setItem('follower-arm-motion', still ? 'off' : 'on'); } catch (e) {}
     arrows.visible = true; if (moving.length) place(0); if (steps[cur].wiggle) pose(null); if (playing) aim(false); button(); need = true;
@@ -404,11 +417,11 @@
 
   $('reset').onclick = () => aim(false);
   // Dark or light, remembered on this device.
-  const root0 = document.documentElement, mode = () => { const d = root0.dataset.mode === 'dark'; $('mode').textContent = d ? 'Light' : 'Dark'; $('mode').setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
+  const root0 = document.documentElement, mode = () => { const d = root0.dataset.mode === 'dark'; $('mode').setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
   $('mode').onclick = () => { const d = root0.dataset.mode !== 'dark'; if (d) root0.dataset.mode = 'dark'; else delete root0.dataset.mode; try { localStorage.setItem('follower-arm-mode', d ? 'dark' : 'light'); } catch (e) {} mode(); };
   mode();
   $('menu').onclick = () => {
-    let h = '', c = ''; steps.forEach((s, i) => { if (s.chapter !== c) h += `<h2>${esc(c = s.chapter)}</h2>`; h += `<button data-i="${i}"${i === cur ? ' aria-current="step"' : ''}><span>${i + 1}</span>${esc(s.title)}</button>`; });
+    let h = ''; chapters.forEach(c => { const d = Math.min(c.n, Math.max(0, cur - c.from)); h += `<h2>${esc(c.name)}<span>${d === c.n ? 'Done' : d ? `${d} of ${c.n} done` : `${c.n} steps`}</span></h2>`; for (let i = c.from; i < c.from + c.n; i++) h += `<button data-i="${i}"${i === cur ? ' aria-current="step"' : i < cur ? ' class="was"' : ''}><span>${i + 1}</span>${esc(steps[i].title)}</button>`; });
     $('list').innerHTML = h; $('dlg').showModal(); const k = $('list').querySelector('[aria-current]'); k && k.scrollIntoView({ block: 'center' });
   };
   $('list').onclick = e => { const b = e.target.closest('button'); if (b) { $('dlg').close(); go(+b.dataset.i, true); } };
@@ -423,7 +436,7 @@
   gl.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(revive, 250); });
   gl.addEventListener('pointerdown', e => { gl.setPointerCapture(e.pointerId); view.a += sway; sway = 0; view.free = true; pts.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; });
   const up = e => { pts.delete(e.pointerId); gap = 0; }; gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
-  const pan = (dx, dy) => { const k = view.r * Math.tan(FOV / 2 * Math.PI / 180) * 2 / gl.clientHeight, x = new T.Vector3().setFromMatrixColumn(cam.matrix, 0), y = new T.Vector3().setFromMatrixColumn(cam.matrix, 1); target.addScaledVector(x, -dx * k).addScaledVector(y, dy * k); };
+  const pan = (dx, dy) => { const k = view.r * Math.tan(FOV / 2 * Math.PI / 180) * 2 / room().h, x = new T.Vector3().setFromMatrixColumn(cam.matrix, 0), y = new T.Vector3().setFromMatrixColumn(cam.matrix, 1); target.addScaledVector(x, -dx * k).addScaledVector(y, dy * k); };
   gl.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); view.free = true;
     if (pts.size === 2) { const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) view.r = Math.min(2500, Math.max(40, view.r * gap / g)); gap = g; pan(dx / 2, dy / 2); }
@@ -460,7 +473,7 @@
   }
   words();
   if (T) load().then(() => {
-    makeRenderer(); build(); $('load').hidden = true; go(cur, true); requestAnimationFrame(tick); new ResizeObserver(() => { size(); if (!view.free) aim(true); }).observe($('stage'));
+    makeRenderer(); build(); $('load').hidden = true; go(cur, true); requestAnimationFrame(tick); const seenSize = new ResizeObserver(() => { size(); if (!view.free) aim(true); }); seenSize.observe($('stage')); seenSize.observe($('view'));
     window.BUILD = { obj, port, runCable, go, steps, shot(i, k) { go(i, true); playing = false; place(k); size(); camera(); outlineSize(); R.render(scene, cam); tags(); return gl; }, get cur() { return cur; }, get lost() { return R.getContext().isContextLost(); } };
   }).catch(e => { console.error(e); trouble('The 3D parts couldn’t load. Check your connection.'); });
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) { try { hot.snapshot(() => ({ cur })); if (hot.data && hot.data.cur >= 0) cur = hot.data.cur; } catch (e) {} }
