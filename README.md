@@ -1,4 +1,4 @@
-# Leader arm builder
+# Hiwonder LeRobot SO-ARM101: Interactive Build Guide
 
 A step-by-step 3D guide for building the SO-101 leader arm from the Hiwonder kit. Open `index.html` through a web server (or GitHub Pages).
 

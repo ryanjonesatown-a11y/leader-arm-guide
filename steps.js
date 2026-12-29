@@ -70,14 +70,14 @@
   // Handle screw: hole measured from the part files.
   objects.hd = { kind: 'm2', node: 'lead', at: F([-27.3, 0, -40], [-0.95, 0, -0.31], [0, 1, 0]), slide: [0, 0, 32] };
   // Controller board on four standoffs. Hole positions measured from the board plate.
-  objects.board = { kind: 'board', node: 'base', at: F([-41.8, -0.2, 46.9], [-1, 0, 0], [0, 0, -1]), slide: [0, 0, 40], label: 'Controller board' };
+  objects.board = { kind: 'board', node: 'base', at: F([-41.8, -0.2, 46.9], [-1, 0, 0], [0, 1, 0]), slide: [0, 0, 40], label: 'Controller board' };
   [[18.3, 32.9], [18.3, 60.9], [-18.7, 60.9], [-18.7, 32.9]].forEach(([y, z], i) => {
     objects['so' + i] = { kind: 'standoff', node: 'base', at: F([-31, y, z], [-1, 0, 0], [0, 1, 0]), slide: [0, 0, 24] };
     objects['sp' + i] = { kind: 'm25', node: 'base', at: F([-27, y, z], [1, 0, 0], [0, 1, 0]), slide: [0, 0, 24] };
     objects['sb' + i] = { kind: 'm25', node: 'base', at: F([-42.6, y, z], [-1, 0, 0], [0, 1, 0]), slide: [0, 0, 24] };
   });
   // Points the first two cables pass through: out of the back of the base, and up along the side of the clip.
-  const VIA = [[[-52, -34, 34], [0, -6, 9]].reverse(), [[18, 24, 14], [22, 33, 42], [52, 36, 74]]];
+  const VIA = [[[0, -6, 9], [-34, -35, 13], [-62, -30, 14]], [[18, 24, 14], [22, 33, 42], [52, 36, 74]]];
   const LEN = [200, 160, 160, 160, 200, 200];
   for (let i = 0; i < 6; i++) objects['cable' + i] = { kind: 'cable', a: i || 1, b: i ? i + 1 : 'board', label: `Cable, ${LEN[i]} mm`, via: VIA[i] };
 
@@ -137,7 +137,7 @@
   ch('Get ready');
   s('This is what you’re building', 'The leader arm is the one you hold and move by hand. The follower arm will copy it later.', [
     'Drag to turn the model. Pinch or scroll to zoom.',
-    'The part you add in each step is green, and the animation repeats by itself.',
+    'The part you add in each step has a green outline, and the animation repeats by itself.',
     'Follow the numbered instructions under the picture, then use the check at the end.'
   ], '', { show: 'all', view: [-40, 22] });
   s('Clean up your printed parts', 'You need these 12 printed parts.', [
@@ -425,14 +425,15 @@
   ], 'All four standoffs stand straight.', { add: ['board_plate', ...ids('so'), ...ids('sp')], only: true, still: ['board_plate'], view: [150, 25] });
   s('Fix the board to the standoffs', 'Four more M2.5×4 screws hold the board.', [
     'Lay the controller board on the standoffs with its sockets facing out.',
-    'Point it as in the picture. The black round power socket is at the top, and the blue block and USB socket are on the same edge.',
+    'Turn the board until its four corner holes line up with the four standoffs.',
+    'If it fits more than one way, leave the round power socket and the USB socket where cables can reach them.',
     'Turn a screw into each corner. Don’t overtighten them.'
   ], 'The board sits flat, and no metal touches the parts on it.', { add: ['board', ...ids('sb')], only: ['board_plate', ...ids('so'), ...ids('sp')], view: [150, 22] });
   s('Slide the board into the base', 'The plate slides into two slots at the back of the arm base.', [
-    'Keep the edge with the blue block and USB socket on the outside, so you can still reach them.',
+    'Hold the plate so the board faces away from the base.',
     'Line up the plate with the slots.',
     'Slide it across until it stops. Don’t pinch the cable from motor 1.'
-  ], 'The plate is held on both edges, and the round power socket and USB socket are easy to reach.', { again: ['board_plate', 'board', ...ids('so'), ...ids('sp'), ...ids('sb')], shift: [0, 75, 0], view: [150, 22], ...vid(1431) });
+  ], 'The plate is held on both edges, and the round power socket and USB socket are easy to reach.', { again: ['board_plate', 'board', ...ids('so'), ...ids('sp'), ...ids('sb')], shift: [0, 75, 0], view: [150, 22], link: ['Watch Hiwonder’s wiring video', 'https://www.youtube.com/watch?v=1q6qAIjLyoQ&t=5s'] });
   s('Plug motor 1 into the board', 'This joins the whole arm to the controller board.', [
     'Take the 200 mm cable that comes out of the back of the base.',
     'Push it into the widest white socket on the board.'
