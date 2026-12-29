@@ -145,7 +145,7 @@
   }
   // How far the outer surface sits above a screw's head, so its ring lies on what you can see.
   function lift(o) {
-    if (!/^m(3|2|2l)$/.test(o.def.kind)) return 0;
+    if (!/^(m3|m2|m2l|washer)$/.test(o.def.kind)) return 0;
     const at = o.hold.getWorldPosition(new T.Vector3()), axis = (x, y, z) => new T.Vector3(x, y, z).transformDirection(o.hold.matrixWorld), out = axis(0, 0, 1), sx = axis(1, 0, 0), sy = axis(0, 1, 0);
     const hits = [], seen = Object.values(obj).filter(k => k.hold.visible && k.def.mesh).map(k => k.body.children[0]);
     for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const from = at.clone().addScaledVector(out, 14).addScaledVector(sx, a).addScaledVector(sy, b), h = new T.Raycaster(from, out.clone().negate(), 0, 18).intersectObjects(seen)[0]; if (h) hits.push(14 - h.distance); }

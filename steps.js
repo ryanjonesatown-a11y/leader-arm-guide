@@ -49,6 +49,7 @@
       objects[k] = { kind: 'horn', node: m.node, at: m.at, off: F([12.5, 0, s > 0 ? 17.4 : -16.8], [0, 0, s], [1, 0, 0]), slide: [0, 0, 28], label: s > 0 ? 'Main horn' : 'Assistant horn' };
     }
     objects['hs' + n] = { kind: 'm3', node: m.node, at: m.at, off: F([12.5, 0, 18.7], [0, 0, 1], [1, 0, 0]), slide: [0, 0, 26], label: 'Horn screw' };
+    objects['ws' + n] = { kind: 'washer', node: m.node, at: m.at, off: F([12.5, 0, -18.05], [0, 0, -1], [1, 0, 0]), slide: [0, 0, 46], label: 'Assistant horn screw' };
     // Motor screws: a = main horn side, b = other side
     for (const [k, s] of [['a', 1], ['b', -1]]) for (const y of [1, -1])
       {
@@ -126,8 +127,8 @@
   const idle = (n, t, view) => s(`Add motor ${n}’s assistant horn`, 'The assistant horn is the metal disc with a smooth hole in the middle.', [
     `Turn to the side of motor ${n} without the gear.`,
     'Push the assistant horn onto the round post until it sits flat.',
-    'Leave the middle empty. This horn doesn’t get a centre screw.'
-  ], 'It spins freely with your finger. The arm part you add next will hold it in place.', { add: ['idle' + n], view, ...vid(t) });
+    'Put one M3×5×7 screw, the one with the wide washer, in the middle. Stop as soon as it’s snug.'
+  ], 'The horn still turns with your finger. If it’s stiff, turn the screw back a little.', { add: ['idle' + n, 'ws' + n], view, tip: 'An earlier version of this guide said to leave the middle empty. If you’ve already built past this step, you don’t need to take anything apart. The four screws on this side of the joint hold the horn in place, and the official SO-101 guide leaves this screw out.', ...vid(t) });
   const joint8 = (k, part, t1, v1, t2, v2) => {
     s('Four screws in the main horn', `Four M3×6 screws join the ${part} to the main horn.`, [
       'Turn the main horn until its four outer holes line up with the holes in the plastic.',
@@ -156,11 +157,11 @@
   ], 'You have 12 clean parts and every hole is open.', { tray: true, need: [P('Small screwdriver')] });
   s('Sort the hardware', 'Make one pile for each of these. The counts are for the leader arm only.', [
     'M3×6 are the thicker silver screws with a flat tip. They join the moving joints, and one goes in the middle of each main horn.',
-    'Set the screws with the wide washer (M3×5×7) aside. No step in this guide uses them.',
+    'M3×5×7 are the ones with a wide washer. One goes in the middle of each assistant horn.',
     'M2×28 are long and black. M2×6 are short, thin and silver with a pointed tip. Both hold the motors.',
     'M2.5×4 are very short with a flat tip. They hold the controller board on its white standoffs.',
     'Keep the six HX-30HM motors in their bag. They’re for the follower arm.'
-  ], 'You have six HX-10HM motors. The type is printed on the label.', { pile: true, need: [P('motor', 6), P('horn', 6), P('idle', 4), P('m3', 46), P('m2l', 10), P('m2', 15), P('m25', 8), P('standoff', 4), P('cable', 3, 'Cable, 160 mm'), P('cable', 3, 'Cable, 200 mm')] });
+  ], 'You have six HX-10HM motors. The type is printed on the label.', { pile: true, need: [P('motor', 6), P('horn', 6), P('idle', 4), P('m3', 46), P('washer', 4), P('m2l', 10), P('m2', 15), P('m25', 8), P('standoff', 4), P('cable', 3, 'Cable, 160 mm'), P('cable', 3, 'Cable, 200 mm')] });
 
   // ---------------------------------------------------------------- Number the motors
   ch('Number the motors');
