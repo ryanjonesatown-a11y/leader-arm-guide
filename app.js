@@ -97,14 +97,14 @@
   function cableMesh(o) {
     const [a, da, sa] = port(o.a, o.b === 'board' ? 0 : 1), [b, db, sb] = port(o.b, 0), side = v => v || new T.Vector3(1, 0, 0);
     const via = (o.via || []).map(p => new T.Vector3(...p)), mid = via.length ? via : [a.clone().lerp(b, .5).addScaledVector(da.clone().add(db).normalize(), a.distanceTo(b) * .2 + 10)];
-    const c = new T.CatmullRomCurve3([a.clone().addScaledVector(da, 8), a.clone().addScaledVector(da, 14), ...mid, b.clone().addScaledVector(db, 14), b.clone().addScaledVector(db, 8)], false, 'centripetal');
+    const c = new T.CatmullRomCurve3([a.clone().addScaledVector(da, 8), a.clone().addScaledVector(da, 11), ...mid, b.clone().addScaledVector(db, 11), b.clone().addScaledVector(db, 8)], false, 'centripetal');
     const g = new T.Group(), w = L.wire({ r: .68, gap: 1.42 }); g.add(w, plugMesh(), plugMesh()); hulls(g, w.geometry, true); shade(g); g.userData.hulls.forEach(h => (h.frustumCulled = false));
     const len = c.getLength(), end = c.getPointAt(LOOSE), t = c.getTangentAt(LOOSE), down = new T.Vector3(0, 0, -1), q = [];
     // While one end is still free, the rest of the cable hangs loose past that point.
-    for (let i = 1; i < 4; i++) q.push(c.getPointAt(LOOSE * i / 4)); q.push(end.clone());
+    for (let i = 1; i < SEATS - 2; i++) q.push(c.getPointAt(LOOSE * i / (SEATS - 2))); q.push(end.clone());
     for (const [f, d] of [[.12, .03], [.24, .1]]) q.push(end.clone().addScaledVector(t, len * f).addScaledVector(down, len * d));
-    const tip = end.clone().addScaledVector(t, len * .3).addScaledVector(down, len * .17), away = tip.clone().sub(q[5]).normalize().negate();
-    const seat = []; for (let i = 1; i < 7; i++) seat.push(c.getPointAt(i / 7));
+    const tip = end.clone().addScaledVector(t, len * .3).addScaledVector(down, len * .17), away = tip.clone().sub(q[q.length - 1]).normalize().negate();
+    const seat = []; for (let i = 1; i <= SEATS; i++) seat.push(c.getPointAt(i / (SEATS + 1)));
     g.userData = Object.assign(g.userData, { curve: c, a, da, b, db, sa: side(sa), sb: side(sb), loose: q, seat, tip, away });
     g.userData.sl = Math.abs(away.dot(g.userData.sa)) < .8 ? g.userData.sa : da; runCable({ body: g }, 1); return g;
   }
@@ -115,13 +115,13 @@
   function runCable(o, u) {
     const g = o.body, d = g.userData, first = clamp((u - .02) / (LOOSE - .02)), k = clamp((u - LOOSE) / (1 - LOOSE)), swing = ease(clamp(k / .68)), push = ease(clamp((k - .62) / .38));
     const a = d.a.clone().addScaledVector(d.da, (1 - ease(first)) * 26), near = d.b.clone().addScaledVector(d.db, 22), b = mix(d.tip, near, swing), out = turn(d.away, d.db, swing), sb = mix(d.sl, d.sb, swing); b.lerp(d.b, push);
-    const pts = [a.clone().addScaledVector(d.da, 5.6), a.clone().addScaledVector(d.da, 12), ...d.seat.map((p, i) => mix(d.loose[i], p, ease(clamp(k / .9)))), b.clone().addScaledVector(out, 12), b.clone().addScaledVector(out, 5.6)];
+    const pts = [a.clone().addScaledVector(d.da, 5.6), a.clone().addScaledVector(d.da, 10), ...d.seat.map((p, i) => mix(d.loose[i], p, ease(clamp(k / .9)))), b.clone().addScaledVector(out, 10), b.clone().addScaledVector(out, 5.6)];
     // Two points almost on top of each other make a kink, so drop them.
     const keep = pts.filter((p, i) => i < 2 || i > pts.length - 3 || p.distanceTo(pts[1]) > 5 && p.distanceTo(pts[pts.length - 2]) > 5);
-    g.children[0].bend(new T.CatmullRomCurve3(keep, false, 'centripetal'), d.sa, sb);
+    d.now = new T.CatmullRomCurve3(keep, false, 'centripetal'); g.children[0].bend(d.now, d.sa, sb);
     setPlug(g.children[1], a, d.da, d.sa); setPlug(g.children[2], b, out, sb); need = true;
   }
-  const LOOSE = .55;
+  const LOOSE = .55, SEATS = 12;
   // The part for this step keeps its real colours and gets a green outline.
   const paint = (o, on, ghost = false) => {
     o.body.traverse(m => {
@@ -460,7 +460,7 @@
   words();
   if (T) load().then(() => {
     makeRenderer(); build(); $('load').hidden = true; go(cur, true); requestAnimationFrame(tick); new ResizeObserver(() => { size(); if (!view.free) aim(true); }).observe($('stage'));
-    window.BUILD = { obj, port, go, steps, shot(i, k) { go(i, true); playing = false; place(k); size(); camera(); outlineSize(); R.render(scene, cam); tags(); return gl; }, get cur() { return cur; }, get lost() { return R.getContext().isContextLost(); } };
+    window.BUILD = { obj, port, runCable, go, steps, shot(i, k) { go(i, true); playing = false; place(k); size(); camera(); outlineSize(); R.render(scene, cam); tags(); return gl; }, get cur() { return cur; }, get lost() { return R.getContext().isContextLost(); } };
   }).catch(e => { console.error(e); trouble('The 3D parts couldn’t load. Check your connection.'); });
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) { try { hot.snapshot(() => ({ cur })); if (hot.data && hot.data.cur >= 0) cur = hot.data.cur; } catch (e) {} }
 })();

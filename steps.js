@@ -76,8 +76,16 @@
     objects['sp' + i] = { kind: 'm25', node: 'base', at: F([-27, y, z], [1, 0, 0], [0, 1, 0]), slide: [0, 0, 24] };
     objects['sb' + i] = { kind: 'm25', node: 'base', at: F([-42.6, y, z], [-1, 0, 0], [0, 1, 0]), slide: [0, 0, 24] };
   });
-  // Points the first two cables pass through: out of the back of the base, and up along the side of the clip.
-  const VIA = [[[0, -6, 9], [-34, -35, 13], [-62, -30, 14]], [[18, 24, 14], [22, 33, 42], [52, 36, 74]]];
+  // Points each cable passes through, so it goes around the plastic at about its real length. Checked against the part shapes.
+  // 4 to 5 and 5 to 6 make a loop outside the wrist, as in Hiwonder's video.
+  const VIA = [
+    [[6, -4, 10], [-28, 0, 17], [-53, -3, 8], [-80, -13, 3], [-85, -27, 23]],
+    [[33, 4, 8], [57, 14, 15], [62, 20, 26], [71, 38, 86]],
+    null,
+    [[80, 40, 224]],
+    [[147, 56, 238], [152, 72, 237], [167, 72, 240], [164, 43, 271], [191, 21, 247]],
+    [[165, 7, 187], [180, -22, 164], [195, -62, 160], [215, -60, 168]]
+  ];
   const LEN = [200, 160, 160, 160, 200, 200];
   for (let i = 0; i < 6; i++) objects['cable' + i] = { kind: 'cable', a: i || 1, b: i ? i + 1 : 'board', label: `Cable, ${LEN[i]} mm`, via: VIA[i] };
 
@@ -357,11 +365,12 @@
     'Find the loose end of the 200 mm cable from motor 4.',
     'Look at the back of motor 5, the side without the gear. Two small white sockets sit side by side there.',
     'With the horn end pointing up, push the plug straight into the LEFT socket. The green ring marks it.',
-    'Leave a loop of slack, because the wrist bends a lot here.'
-  ], 'Bend the wrist both ways. The cable shouldn’t pull tight.', { again: ['cable4'], tip: 'Both sockets on a motor do the same job, so nothing breaks if you swap them. This guide always uses left for the cable coming from the board side and right for the cable going on to the next motor. Left and right are as you look at the back of the motor with its horn end pointing up.', view: [125, 40], ...vid(1112) });
+    'Let the extra length make a loop on the outside of the wrist. Don’t push it into the joint.'
+  ], 'Bend the wrist all the way both ways. The cable shouldn’t pull tight or get pinched.', { again: ['cable4'], tip: 'Hiwonder uses a longer cable here, and the loop is its slack. A 100 mm cable should also reach. If you try one, bend the wrist all the way both ways, and keep it only if it never pulls tight, rubs or gets pinched. The next cable, from motor 5 to motor 6, is too far for a 100 mm one. Both sockets on a motor do the same job, so nothing breaks if you swap them. This guide always uses left for the cable coming from the board side and right for the cable going on to the next motor. Left and right are as you look at the back of the motor with its horn end pointing up.', view: [125, 40], ...vid(1112) });
   s('Plug the last cable into motor 5', 'This 200 mm cable goes to motor 6 in the handle.', [
     'Push one end of the last 200 mm cable straight into the other socket on the back of motor 5. That’s the RIGHT one with the horn end pointing up.',
-    'Leave the loose end free.'
+    'Leave the loose end free.',
+    'Don’t use a 100 mm cable here. It’s too short to reach motor 6.'
   ], 'All six cables are now in use.', { add: ['cable5'], soon: true, tip: 'Both sockets on a motor do the same job, so nothing breaks if you swap them. This guide always uses left for the cable coming from the board side and right for the cable going on to the next motor. Left and right are as you look at the back of the motor with its horn end pointing up.', view: [135, 35], ...vid(1140) });
 
   // ---------------------------------------------------------------- Handle
