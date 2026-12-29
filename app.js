@@ -402,6 +402,10 @@
   };
 
   $('reset').onclick = () => aim(false);
+  // Dark or light, remembered on this device.
+  const root0 = document.documentElement, mode = () => { const d = root0.dataset.mode === 'dark'; $('mode').textContent = d ? 'Light' : 'Dark'; $('mode').setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
+  $('mode').onclick = () => { const d = root0.dataset.mode !== 'dark'; if (d) root0.dataset.mode = 'dark'; else delete root0.dataset.mode; try { localStorage.setItem('leader-arm-mode', d ? 'dark' : 'light'); } catch (e) {} mode(); };
+  mode();
   $('menu').onclick = () => {
     let h = '', c = ''; steps.forEach((s, i) => { if (s.chapter !== c) h += `<h2>${esc(c = s.chapter)}</h2>`; h += `<button data-i="${i}"${i === cur ? ' aria-current="step"' : ''}><span>${i + 1}</span>${esc(s.title)}</button>`; });
     $('list').innerHTML = h; $('dlg').showModal(); const k = $('list').querySelector('[aria-current]'); k && k.scrollIntoView({ block: 'center' });

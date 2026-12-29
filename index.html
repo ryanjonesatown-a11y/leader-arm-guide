@@ -8,8 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Arm guide">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(localStorage.getItem('leader-arm-mode')==='dark')document.documentElement.dataset.mode='dark'}catch(e){}</script>
 <style>
-:root{--bg:#fff;--panel:#fff;--ink:#111;--soft:#5f5f5b;--line:#111;--go:#111;--go-ink:#fff;--tint:#f3f1ea;--warn:#fff;--warn-ink:#111;--scene:#aeb8b4;--red:#d93a14;color-scheme:light}
+:root{--bg:#fff;--panel:#fff;--ink:#111;--soft:#5f5f5b;--line:#111;--go:#111;--go-ink:#fff;--tint:#f3f1ea;--warn:#fff;--warn-ink:#111;--scene:#aeb8b4;--red:#d93a14;--track:#d9d6cc;--pic:#dfe3df;--g1:#ffffff80;--g2:#ffffff38;color-scheme:light}
+:root[data-mode=dark]{--bg:#161817;--panel:#161817;--ink:#f2f1ec;--soft:#aaaca6;--line:#d8d8d0;--go:#f2f1ec;--go-ink:#161817;--tint:#262a28;--warn:#161817;--warn-ink:#f2f1ec;--scene:#5a6663;--red:#ff6a45;--track:#3c413e;--pic:#7d8986;--g1:#ffffff40;--g2:#ffffff1a;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
@@ -85,27 +87,28 @@ dialog::backdrop{background:#0008}
 .lab{position:absolute;transform:translate(-50%,-50%);padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0003}
 /* Printed manual on a cutting mat */
 body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
-header{border-bottom:2px solid #111;flex-wrap:wrap;gap:6px 14px}
-.brand{line-height:1.15;flex:1;min-width:0}.brand b{display:block;white-space:nowrap;font-size:clamp(14px,4.1vw,17px);font-weight:800;letter-spacing:-.02em}.brand span{display:block;font-size:14px}
-.menu{order:1;border:2px solid #111;border-radius:0;font-weight:700}.where{order:2;flex:1 0 100%}
-.bar{border-radius:0;background:#d9d6cc}.bar i{background:var(--red)}
-.stage{background:linear-gradient(#ffffff80 2px,transparent 2px) 0 0/90px 90px,linear-gradient(90deg,#ffffff80 2px,transparent 2px) 0 0/90px 90px,linear-gradient(#ffffff38 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,#ffffff38 1px,transparent 1px) 0 0/18px 18px,var(--scene)}
+header{border-bottom:2px solid var(--line);flex-wrap:wrap;gap:6px 14px}
+.brand{line-height:1.15;flex:1 0 calc(100% - 110px);min-width:0}.brand b{display:block;white-space:nowrap;font-size:clamp(14px,4.1vw,17px);font-weight:800;letter-spacing:-.02em}.brand span{display:block;font-size:14px}
+.menu{order:1;border:2px solid var(--line);border-radius:0;font-weight:700}.where{order:2;flex:1 0 60%}.mode{order:3}
+.bar{border-radius:0;background:var(--track)}.bar i{background:var(--red)}
+.stage{background:linear-gradient(var(--g1) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(90deg,var(--g1) 2px,transparent 2px) 0 0/90px 90px,linear-gradient(var(--g2) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,var(--g2) 1px,transparent 1px) 0 0/18px 18px,var(--scene)}
 .say h1{font-weight:800;letter-spacing:-.02em}.say li::marker{color:var(--red)}
-.say .check{border-radius:0;border-left:6px solid #111}.say a{text-decoration-thickness:2px;text-underline-offset:3px}
+.say .check{border-radius:0;border-left:6px solid var(--line)}.say a{text-decoration-thickness:2px;text-underline-offset:3px}
 .stepno{float:left;font-size:46px;line-height:.86;font-weight:800;letter-spacing:-.05em;color:var(--red);margin:2px 12px 0 -2px}.say h1+*{clear:both}
-nav button,.retry,details,.need,.need img,.lab,.tools button,dialog{border-radius:0}.need,.lab,.tools button,nav button{border:1.5px solid #111;box-shadow:none}details{border:1px solid #111}
-.need img{background:#dfe3df}.tag{background:var(--red);color:#fff}
-.list button,.list button[aria-current]{border-radius:0}.dh{border-bottom:2px solid #111}
-@media (max-width:899px){.say{border-top:2px solid #111}}
+nav button,.retry,details,.need,.need img,.lab,.tools button,dialog{border-radius:0}.need,.lab,.tools button,nav button{border:1.5px solid var(--line);box-shadow:none}details{border:1px solid var(--line)}
+.need img{background:var(--pic)}.tag{background:#d93a14;color:#fff}
+.list button,.list button[aria-current]{border-radius:0}.dh{border-bottom:2px solid var(--line)}
+@media (max-width:899px){.say{border-top:2px solid var(--line)}}
 @media (max-width:499px){.lab{padding:3px 8px;font-size:13px}}
-@media (min-width:600px){.where{order:0;flex:0 1 300px}.menu{order:2}.brand b{font-size:21px}.brand span{font-size:15px}}
-@media (min-width:900px){header{padding:12px 22px}.brand b{font-size:23px}.say,nav{border-left:2px solid #111}.stepno{float:none;display:block;font-size:96px;margin:0 0 14px -5px}}
+@media (min-width:740px){.where{order:0;flex:1 1 120px;max-width:300px;margin-left:auto}.menu{order:2}.brand{flex:0 0 auto}.brand b{font-size:21px}.brand span{font-size:15px}}
+@media (min-width:900px){header{padding:12px 22px}.brand b{font-size:23px}.say,nav{border-left:2px solid var(--line)}.stepno{float:none;display:block;font-size:96px;margin:0 0 14px -5px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <button class="menu" id="menu">Steps</button>
+    <button class="menu mode" id="mode">Dark</button>
     <div class="brand"><b>Hiwonder LeRobot SO-ARM101</b><span>Interactive Build Guide</span></div>
     <div class="where"><div><b id="chap"></b><span id="count"></span></div><div class="bar"><i id="prog"></i></div></div>
   </header>
@@ -121,8 +124,8 @@ nav button,.retry,details,.need,.need img,.lab,.tools button,dialog{border-radiu
 </div>
 <dialog id="dlg"><div class="dh"><span>All steps</span><button id="close">Close</button></div><div class="list" id="list"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="look.js?v=2"></script>
-<script src="steps.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="look.js?v=3"></script>
+<script src="steps.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
